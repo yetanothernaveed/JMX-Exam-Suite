@@ -231,6 +231,7 @@ cat << 'EOF' > /tmp/vscode-settings.json
     "terminal.integrated.enablePersistentSessions": false,
     "terminal.integrated.persistentSessionReviveProcess": "never",
     "files.hotExit": "off",
+    "files.readonlyFromPermissions": true,
     "workbench.localHistory.enabled": false,
     "window.restoreWindows": "none",
     "terminal.integrated.defaultProfile.linux": "RestrictedBash",

@@ -64,6 +64,10 @@ question package and run `jmx get questions` again (or restart the session).
 ## What "writable" means
 
 - The file itself can be edited in place by the kiosk user.
+- Files without the prefix are also read-only in VS Code. The kiosk enables
+  `files.readonlyFromPermissions`, so a `0444` file opens as a read-only editor
+  and typing is rejected before save time. Student code must go in a
+  `writable_` file.
 - The question directory stays root-owned and mode `0755`, so students cannot
   add, delete, rename, or replace question files.
 - Running `jmx get questions` rewrites files from the server source. Any student

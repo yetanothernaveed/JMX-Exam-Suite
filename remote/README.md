@@ -180,7 +180,10 @@ Q110.md           ->  <workspace>/Q110/Q110.md    root-owned, 0444
 ```
 
 The question directory itself stays root-owned `0755`, so students can edit
-allowed files but cannot add, delete, or rename question files. See
+allowed files but cannot add, delete, or rename question files. The kiosk's
+golden VS Code settings enable `files.readonlyFromPermissions`, so the `0444`
+files open as read-only editors and typing is rejected. Student code must go in
+a `writable_` file. See
 [`docs/writable_question_files.md`](../docs/writable_question_files.md) for the
 full author-facing rules.
 

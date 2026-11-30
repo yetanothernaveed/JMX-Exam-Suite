@@ -49,6 +49,9 @@ assert_config_has() {
     }
 }
 
+echo '== golden VS Code settings enforce permission-based read-only =='
+grep -q '"files.readonlyFromPermissions": true' "$REPO_ROOT/scripts/remote-pcs/setup_script.sh"
+
 echo '== invalid values are rejected =='
 expect_fail config set server_address exam.example.com
 expect_fail config set server_address 999.1.1.1
