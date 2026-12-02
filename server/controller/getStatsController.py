@@ -25,10 +25,17 @@ def get_stats_controller(payload, DB_CONN_POOL):
             return {"status": "ERROR", "message": f"Student with id {student_id} not found."}
 
         stats = "-------------------\n"
+        stats_rows = []
         total_score = 0
         for idx, stat in enumerate(student_stats):
+            best_score = stat['best_score'] if stat['best_score'] is not None else 0
+            stats_rows.append({
+                "question_id": stat['question_id'],
+                "total_submissions": int(stat['total_submissions']),
+                "best_score": int(best_score),
+            })
             stats += f"({idx + 1}) Question ID: {stat['question_id']}, Total Submissions: {stat['total_submissions']}, Best Score: {stat['best_score']}\n"
-            total_score += stat['best_score'] if stat['best_score'] is not None else 0
+            total_score += best_score
         stats += "-------------------\n"
         stats += f"Total score for student {student_id}: {total_score}\n"
 
@@ -46,7 +53,9 @@ def get_stats_controller(payload, DB_CONN_POOL):
         "status": "SUCCESS",
         "message": f"Stats retrieved for student {student_id}.",
         "payload": {
-            "stats": stats
+            "stats": stats,
+            "rows": stats_rows,
+            "total_score": int(total_score),
         }
 
     }

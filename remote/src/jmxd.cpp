@@ -19,6 +19,7 @@
 #include "./handlers/commandHandler.hpp"
 #include "./utils/createUnixSocket.hpp"
 #include "./utils/credentials.hpp"
+#include "./utils/response.hpp"
 #include "./lib/json.hpp"
 #include "./config/daemonSettings.hpp"
 #include "./session/sessionManager.hpp"
@@ -60,7 +61,9 @@ namespace {
             return command_handler::handleSubmit(request);
         }
         
-        return "ERROR: Unknown command";
+        return jmx::response::error(
+            "Unknown command",
+            "The daemon does not recognise this request.").encode();
     }
 
     // Thread control mechanisms
@@ -142,7 +145,12 @@ int main() {
         if (jmx::recvMessage(clientFd, payload)) {
             nlohmann::json request = nlohmann::json::parse(payload, nullptr, false);
             if (request.is_discarded()) {
-                syslog(LOG_WARNING, "malformed JSON request, dropping connection");
+                syslog(LOG_WARNING, "malformed JSON request, replying with an error");
+                jmx::sendMessage(
+                    clientFd,
+                    jmx::response::error(
+                        "Malformed request",
+                        "The daemon could not parse the request as JSON.").encode());
                 close(clientFd);
                 continue;
             }
@@ -151,10 +159,13 @@ int main() {
                 response = handleCommands(request);
             } catch (const std::exception& e) {
                 syslog(LOG_ERR, "command handler threw an exception: %s", e.what());
-                response = std::string("ERROR: Internal daemon error: ") + e.what();
+                response = jmx::response::error(
+                    "Internal daemon error", e.what()).encode();
             } catch (...) {
                 syslog(LOG_ERR, "command handler threw an unknown exception");
-                response = "ERROR: Internal daemon error";
+                response = jmx::response::error(
+                    "Internal daemon error",
+                    "The daemon could not complete the request.").encode();
             }
             jmx::sendMessage(clientFd, response);
         } else {

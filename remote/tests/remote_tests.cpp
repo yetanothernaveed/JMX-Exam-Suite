@@ -1,5 +1,8 @@
 #include "../src/handlers/commandHandler.hpp"
+#include "../src/utils/response.hpp"
+#include "../src/utils/terminalUI.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -218,6 +221,143 @@ void test_submit_paths() {
     fs::remove_all(workspace);
 }
 
+void test_response_decoding() {
+    const auto ok = jmx::response::decode("Successfully fetched questions.");
+    check(ok.ok, "plain success is decoded as success");
+    check(ok.heading == "SUCCESS", "plain success uses the SUCCESS heading");
+
+    const auto error = jmx::response::decode(
+        "ERROR: Failed to connect.\nTry again.");
+    check(!error.ok, "ERROR prefix is decoded as failure");
+    check(error.heading == "ERROR", "failure uses the ERROR heading");
+    check(error.title == "Failed to connect.",
+          "failure title is the first line");
+    check(error.body == "Try again.",
+          "failure body keeps the remaining lines");
+
+    const auto lower = jmx::response::decode("Error: lowercase prefix");
+    check(!lower.ok, "lowercase error prefix is recognised");
+
+    const auto banner = jmx::response::decode(
+        "\n\n🟢🟢 SUCCESS 🟢🟢\nEnded session successfully.");
+    check(banner.ok && banner.title == "Ended session successfully.",
+          "old emoji banner is stripped");
+}
+
+void test_response_round_trip() {
+    auto response = jmx::response::success("Exam session started");
+    response.fields = {
+        {"Student ID", "22101123"},
+        {"Exam ID", "CSE221"}
+    };
+    response.body = "Good luck!";
+    response.items = {"q110.py", "Q110.md"};
+    response.tone = jmx::response::Tone::Notice;
+
+    const auto decoded = jmx::response::decode(response.encode());
+    check(decoded.ok == response.ok, "encoded response preserves status");
+    check(decoded.tone == jmx::response::Tone::Notice,
+          "encoded response preserves tone");
+    check(decoded.title == "Exam session started",
+          "encoded response preserves title");
+    check(decoded.fields.size() == 2 &&
+              decoded.fields[1].label == "Exam ID" &&
+              decoded.fields[1].value == "CSE221",
+          "encoded response preserves fields");
+    check(decoded.items.size() == 2,
+          "encoded response preserves items");
+}
+
+void test_render_status_colors() {
+    auto accepted = jmx::response::success("Submission judged");
+    accepted.heading = "ACCEPTED";
+    accepted.title = "Q110";
+    const auto green = jmx::ui::render(accepted, {true, 80});
+    check(green.find("\033[32m") != std::string::npos,
+          "positive response uses green");
+    check(green.find("●") != std::string::npos,
+          "response includes a status dot");
+
+    auto wrong = jmx::response::success("Submission judged");
+    wrong.heading = "WRONG ANSWER";
+    wrong.tone = jmx::response::Tone::Negative;
+    const auto red = jmx::ui::render(wrong, {true, 80});
+    check(red.find("\033[31m") != std::string::npos,
+          "negative response uses red");
+
+    const auto notice = jmx::response::notice("Session ended locally");
+    const auto amber = jmx::ui::render(notice, {true, 80});
+    check(amber.find("\033[33m") != std::string::npos,
+          "notice response uses amber");
+}
+
+void test_render_wrapping() {
+    auto response = jmx::response::success("Wrapping");
+    response.body =
+        "This is a long sentence that should wrap across several lines instead "
+        "of running off the edge of a narrow terminal window.";
+
+    const auto rendered = jmx::ui::render(response, {false, 50});
+    check(rendered.find('\n') != std::string::npos,
+          "long body is wrapped");
+
+    std::size_t longest = 0;
+    std::size_t current = 0;
+    for (char character : rendered) {
+        if (character == '\n') {
+            longest = std::max(longest, current);
+            current = 0;
+        } else if ((static_cast<unsigned char>(character) & 0xC0) != 0x80) {
+            ++current;
+        }
+    }
+    longest = std::max(longest, current);
+    check(longest <= 50, "wrapped lines fit the requested width");
+}
+
+void test_render_preformatted() {
+    auto response = jmx::response::success("Details");
+    response.body =
+        "Test case scores:\n"
+        "  Case  Verdict  Points\n"
+        "  1     PASS     10.00 / 10.00";
+
+    const auto rendered = jmx::ui::render(response, {false, 50});
+    check(rendered.find("  Case  Verdict  Points") != std::string::npos,
+          "preformatted detail lines are preserved");
+}
+
+void test_format_score() {
+    check(command_handler::formatScore(nlohmann::json{{"score", 100.0}}) == "100",
+          "whole scores lose the trailing decimal");
+    check(command_handler::formatScore(nlohmann::json{{"score", 40.5}}) == "40.5",
+          "fractional scores keep their decimals");
+    check(command_handler::formatScore(nlohmann::json{{"score", 0.25}}) == "0.25",
+          "small fractional scores are preserved");
+    check(command_handler::formatScore(nlohmann::json::object()) == "0",
+          "missing scores fall back to zero");
+}
+
+void test_verdict_mapping() {
+    using jmx::response::Tone;
+    check(command_handler::verdictTone("ACCEPTED") == Tone::Positive,
+          "ACCEPTED is positive");
+    check(command_handler::verdictTone("WRONG ANSWER") == Tone::Negative,
+          "WRONG ANSWER is negative");
+    check(command_handler::verdictTone("COMPILATION ERROR") == Tone::Negative,
+          "compilation errors are negative");
+    check(command_handler::verdictTone("TIME LIMIT EXCEEDED") == Tone::Negative,
+          "time limits are negative");
+
+    check(command_handler::verdictHeading("FORBIDDEN_KEYWORD_ERROR") ==
+              "FORBIDDEN KEYWORD",
+          "forbidden keyword verdicts get a readable heading");
+    check(command_handler::verdictHeading("UNKNOWN_ERROR") == "SYSTEM ERROR",
+          "unknown errors get a readable heading");
+    check(command_handler::verdictHeading("ACCEPTED") == "ACCEPTED",
+          "ordinary verdicts keep their label");
+}
+
 } // namespace
 
 int main() {
@@ -225,6 +365,13 @@ int main() {
     test_delivery_permissions();
     test_duplicate_destination();
     test_submit_paths();
+    test_response_decoding();
+    test_response_round_trip();
+    test_render_status_colors();
+    test_render_wrapping();
+    test_render_preformatted();
+    test_format_score();
+    test_verdict_mapping();
 
     if (failures == 0) {
         std::cout << "All remote tests passed.\n";
