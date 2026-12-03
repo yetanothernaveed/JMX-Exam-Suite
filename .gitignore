@@ -17,6 +17,7 @@ env/
 *.bak
 *.tmp
 *.backup
+*.vsix
 *.dist-info/
 *.egg-info/
 build/

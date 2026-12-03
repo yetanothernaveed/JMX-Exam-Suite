@@ -92,7 +92,7 @@ wait_for_apt_lock() {
 compute_assets_hash() {
     (
         cd "$ASSET_DIR"
-        find setup_script.sh branding rc.xml -type f -print0 2>/dev/null |
+        find setup_script.sh branding rc.xml jmx-buttons.vsix -type f -print0 2>/dev/null |
             LC_ALL=C sort -z |
             xargs -0 -r sha256sum
     ) | sha256sum | awk '{print $1}'

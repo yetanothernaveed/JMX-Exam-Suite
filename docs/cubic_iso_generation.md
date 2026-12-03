@@ -16,6 +16,7 @@ configuration. The package supplies:
 - `/usr/bin/jmx-setup` — the administrator CLI.
 - `/usr/lib/jmx-setup/setup_script.sh` — the provisioning script.
 - `/usr/lib/jmx-setup/run-provision.sh` — the guarded provisioning wrapper.
+- `/usr/lib/jmx-setup/jmx-buttons.vsix` — the VS Code button extension.
 - `/usr/lib/jmx-setup/branding/**` and `/usr/lib/jmx-setup/rc.xml` — assets.
 - `/etc/default/jmx-setup` — the first-install defaults conffile.
 - `/lib/systemd/system/jmx-provision.service` — the first-boot trigger.
@@ -382,6 +383,7 @@ Check the packaged files:
 ls -l /usr/bin/jmx-setup \
       /usr/lib/jmx-setup/run-provision.sh \
       /usr/lib/jmx-setup/setup_script.sh \
+      /usr/lib/jmx-setup/jmx-buttons.vsix \
       /usr/lib/jmx-setup/rc.xml \
       /usr/lib/jmx-setup/branding/branding.sh
 ```

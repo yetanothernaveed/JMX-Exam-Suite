@@ -1,0 +1,63 @@
+{
+  "name": "jmx-buttons",
+  "displayName": "JMX Exam Buttons",
+  "description": "Point-and-click buttons for submitting exam files and running common JMX commands.",
+  "version": "1.0.0",
+  "publisher": "jmx",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yetanothernaveed/JMX-Exam-Suite.git"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "jmx.submitCurrentFile",
+        "title": "JMX: Submit Current File",
+        "icon": {
+          "light": "media/submit-light.svg",
+          "dark": "media/submit-dark.svg"
+        }
+      },
+      {
+        "command": "jmx.getQuestions",
+        "title": "JMX: Get Questions"
+      },
+      {
+        "command": "jmx.getRecentSubmissions",
+        "title": "JMX: Recent Submissions"
+      },
+      {
+        "command": "jmx.getBestSubmission",
+        "title": "JMX: Best Submission"
+      },
+      {
+        "command": "jmx.getStats",
+        "title": "JMX: Show Stats"
+      },
+      {
+        "command": "jmx.endSession",
+        "title": "JMX: End Session"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "jmx.submitCurrentFile",
+          "when": "resourceScheme == file && (resourceExtname == .py || resourceExtname == .java || resourceExtname == .cpp)",
+          "group": "navigation@1"
+        }
+      ]
+    }
+  }
+}

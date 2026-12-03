@@ -10,16 +10,16 @@ A single tag push does everything:
 jmxremote-<codename>-v<version>
   -> build jmx, jmxd, jmxcleanerd
   -> package jmxremote .deb / .rpm / .tar.gz
-  -> package jmxsetup .deb (provisioning assets + jmx-setup CLI)
+  -> package jmxsetup .deb (provisioning assets, VS Code buttons, jmx-setup CLI)
   -> private GitHub Release
   -> signed APT repository pushed to JMX-APT/gh-pages
   -> mirrored public GitHub Release
 ```
 
 `jmxremote` contains the exam client and daemon. `jmxsetup` contains the kiosk
-provisioning script, branding assets, the daily update units, and the
-`jmx-setup` administration CLI. Both packages are built from the same tag and
-published together.
+provisioning script, branding assets, the VS Code button extension, the daily
+update units, and the `jmx-setup` administration CLI. Both packages are built
+from the same tag and published together.
 
 The source repository stays private. `JMX-APT` contains only generated
 artifacts and is safe to keep public.
@@ -167,7 +167,9 @@ jmx hello
 ```
 
 Test the commands that write to the workspace (`jmx get`, `jmx submit`, etc.)
-so the `jmxd.service` sandbox paths are exercised.
+so the `jmxd.service` sandbox paths are exercised. On a fresh kiosk login,
+confirm the JMX status-bar buttons are visible and the editor-title Submit
+button uses the active file's path relative to `exam_workspace`.
 
 Verify the setup package and its CLI:
 

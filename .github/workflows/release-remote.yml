@@ -121,7 +121,20 @@ jobs:
         working-directory: .
         run: bash scripts/remote-pcs/packaging/tests/test-jmx-setup.sh
 
-      # 3.2 Package the kiosk provisioning assets and jmx-setup CLI.
+      # 3.2 Build the JMX VS Code button extension into a VSIX. The jmxsetup
+      # package ships this file and setup_script.sh installs it for examkiosk.
+      # setup-node is only needed on the build runner; kiosks use the runtime
+      # bundled with VS Code.
+      - name: Set up Node.js for VSIX packaging
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build JMX VS Code extension
+        working-directory: .
+        run: bash scripts/remote-pcs/vscode-extension/build-vsix.sh
+
+      # 3.3 Package the kiosk provisioning assets and jmx-setup CLI.
       # Run from the repository root: nfpm resolves `src` paths relative to
       # the current working directory.
       - name: Build jmxsetup .deb Package

@@ -87,3 +87,11 @@ Absolute paths, `..` components, symlinked path components, and non-regular
 files are rejected. The daemon sends only the final filename component to the
 server; the server needs it only to choose the wrapper language and name the
 stored response.
+
+## VS Code buttons
+
+The kiosk VS Code install includes a small JMX button extension. The
+editor-title Submit button derives the relative path from the active file, so
+students do not type `-f`. Commands that need a question ID prompt for it, and
+the Questions button asks for confirmation because refetching resets writable
+files.

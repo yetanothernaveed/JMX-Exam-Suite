@@ -173,6 +173,18 @@ sudo -u examkiosk code --install-extension ms-python.python
 sudo -u examkiosk code --install-extension ms-vscode.cpptools
 # Question assets can be PDFs; render them in a VS Code tab like any other file.
 sudo -u examkiosk code --install-extension tomoki1207.pdf
+# Point-and-click JMX buttons. The VSIX ships next to this script in the
+# jmxsetup package; the second path supports running this script directly from
+# a repository checkout.
+JMX_BUTTONS_VSIX="$SCRIPT_DIR/jmx-buttons.vsix"
+if [ ! -f "$JMX_BUTTONS_VSIX" ] && [ -f "$SCRIPT_DIR/packaging/jmx-buttons.vsix" ]; then
+  JMX_BUTTONS_VSIX="$SCRIPT_DIR/packaging/jmx-buttons.vsix"
+fi
+if [ -f "$JMX_BUTTONS_VSIX" ]; then
+  sudo -u examkiosk code --install-extension "$JMX_BUTTONS_VSIX" --force
+else
+  echo "WARNING: $JMX_BUTTONS_VSIX is missing; JMX VS Code buttons will not be installed." >&2
+fi
 
 echo ">>> [7] Writing golden VS Code settings and keybindings..."
 

@@ -9,6 +9,7 @@ administration CLI. It is published from the same release tag as `jmxremote`.
 |---|---|
 | `/usr/bin/jmx-setup` | administration CLI |
 | `/usr/lib/jmx-setup/setup_script.sh` | provisioning script |
+| `/usr/lib/jmx-setup/jmx-buttons.vsix` | VS Code button extension installed for `examkiosk` |
 | `/usr/lib/jmx-setup/branding/**` | branding assets |
 | `/usr/lib/jmx-setup/rc.xml` | Openbox configuration |
 | `/usr/lib/jmx-setup/run-provision.sh` | guarded provisioning wrapper |
@@ -42,11 +43,12 @@ guard, but not the hold file or the live-ISO guard.
 
 ## Asset checksum
 
-`run-provision.sh` hashes `setup_script.sh`, `branding/**`, and `rc.xml`. The
-hash is stored in `/var/lib/jmx-setup/applied-assets.sha256`. A package
-upgrade that does not change those assets clears the pending marker without
-re-running provisioning. `/etc/default/jmx-setup` is deliberately not part of
-the hash: changing a daemon value should not trigger a full setup run.
+`run-provision.sh` hashes `setup_script.sh`, `branding/**`, `rc.xml`, and
+`jmx-buttons.vsix`. The hash is stored in
+`/var/lib/jmx-setup/applied-assets.sha256`. A package upgrade that does not
+change those assets clears the pending marker without re-running provisioning.
+`/etc/default/jmx-setup` is deliberately not part of the hash: changing a
+daemon value should not trigger a full setup run.
 
 ## Configuration CLI
 
@@ -86,9 +88,13 @@ From the repository root (`nfpm` resolves `src` paths against the current
 working directory):
 
 ```bash
+bash scripts/remote-pcs/vscode-extension/build-vsix.sh
 VERSION=26.11.4 nfpm package --config scripts/remote-pcs/packaging/nfpm.yaml \
   --target remote/dist/jmxsetup_26.11.4_amd64.deb
 ```
+
+The VSIX build requires Node/npm on the build machine; the remote PCs only use
+VS Code's bundled extension runtime.
 
 Run the CLI regression tests before packaging:
 
