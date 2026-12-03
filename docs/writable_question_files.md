@@ -92,6 +92,6 @@ stored response.
 
 The kiosk VS Code install includes a small JMX button extension. The
 editor-title Submit button derives the relative path from the active file, so
-students do not type `-f`. Commands that need a question ID prompt for it, and
-the Questions button asks for confirmation because refetching resets writable
-files.
+students do not type `-f`. The Start button prompts for the student ID, and
+commands that need a question ID prompt for it. The Questions button asks for
+confirmation because refetching resets writable files.

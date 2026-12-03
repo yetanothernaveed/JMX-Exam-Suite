@@ -4,6 +4,8 @@ Small VS Code extension used on JMX exam kiosks. It adds buttons for the
 common `jmx` commands so students do not have to type `-q` or `-f` arguments
 by hand.
 
+- **Start** (status bar) prompts for a student ID and starts a new exam
+  session.
 - **Submit** (editor title bar and status bar) submits the active file using a
   path relative to the opened `exam_workspace` folder.
 - **Recent**, **Best**, and **Submit** prompt for a question ID.

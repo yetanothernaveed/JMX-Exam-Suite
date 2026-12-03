@@ -23,6 +23,7 @@ function activate(context) {
                 jmxPty = undefined;
             }
         }),
+        vscode.commands.registerCommand("jmx.startSession", startSession),
         vscode.commands.registerCommand("jmx.submitCurrentFile", submitCurrentFile),
         vscode.commands.registerCommand("jmx.getQuestions", getQuestions),
         vscode.commands.registerCommand("jmx.getRecentSubmissions", getRecentSubmissions),
@@ -32,6 +33,7 @@ function activate(context) {
     );
 
     const statusItems = [
+        createStatusItem("$(play) Start", "Start an exam session with a student ID", "jmx.startSession", 101),
         createStatusItem("$(cloud-upload) Submit", "Submit the current file to the JMX server", "jmx.submitCurrentFile", 100),
         createStatusItem("$(cloud-download) Questions", "Fetch question files from the server", "jmx.getQuestions", 99),
         createStatusItem("$(history) Recent", "Show recent submissions for a question", "jmx.getRecentSubmissions", 98),
@@ -58,6 +60,19 @@ function createStatusItem(text, tooltip, command, priority) {
     item.command = command;
     item.show();
     return item;
+}
+
+async function startSession() {
+    try {
+        const studentId = await promptForStudentId();
+        if (studentId === undefined) {
+            return;
+        }
+
+        runJmx(["start", "-i", studentId]);
+    } catch (error) {
+        showError(error);
+    }
 }
 
 async function submitCurrentFile() {
@@ -219,6 +234,37 @@ function inferQid(relativeFile) {
 
     const candidate = parts[0];
     return isValidQid(candidate) ? candidate : "";
+}
+
+async function promptForStudentId() {
+    const answer = await vscode.window.showInputBox({
+        title: "JMX",
+        prompt: "Student ID for this exam session",
+        placeHolder: "e.g. 22101123",
+        ignoreFocusOut: true,
+        validateInput: studentIdValidationMessage
+    });
+
+    if (answer === undefined) {
+        return undefined;
+    }
+
+    const studentId = answer.trim();
+    return studentIdValidationMessage(studentId) ? undefined : studentId;
+}
+
+function studentIdValidationMessage(candidate) {
+    const value = String(candidate || "").trim();
+    if (!value) {
+        return "Student ID is required.";
+    }
+    if (value.length > 64) {
+        return "Student ID is too long.";
+    }
+    if (!/^[A-Za-z0-9._-]+$/.test(value)) {
+        return "Use letters, numbers, dots, hyphens, or underscores only.";
+    }
+    return undefined;
 }
 
 async function promptForQid(relativeFile, initialValue) {

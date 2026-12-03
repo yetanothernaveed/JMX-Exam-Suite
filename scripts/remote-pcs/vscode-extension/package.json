@@ -2,7 +2,7 @@
   "name": "jmx-buttons",
   "displayName": "JMX Exam Buttons",
   "description": "Point-and-click buttons for submitting exam files and running common JMX commands.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "jmx",
   "license": "MIT",
   "repository": {
@@ -21,6 +21,10 @@
   "main": "./extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "jmx.startSession",
+        "title": "JMX: Start Exam Session"
+      },
       {
         "command": "jmx.submitCurrentFile",
         "title": "JMX: Submit Current File",
